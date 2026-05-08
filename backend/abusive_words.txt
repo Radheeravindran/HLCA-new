@@ -1,0 +1,142 @@
+ass
+asshole
+bastard
+bitch
+bloody
+bollocks
+brotherfucker
+bugger
+bullshit
+childfucker
+christ on a bike
+christ on a cracker
+cock
+cocksucker
+crap
+cunt
+damn
+damnit
+dick
+dickhead
+dyke
+fatherfucker
+frigger
+fuck
+fucker
+fucking
+god damn
+goddamn
+goddamnit
+hell
+holy shit
+horseshit
+in shit
+jackass
+jesus christ
+jesus h. christ
+jesus harold christ
+jesus wept
+jesus, mary and joseph
+kike
+motherfucker
+nigga
+nigger
+nigra
+piss
+prick
+pussy
+shit
+shite
+sisterfucker
+slag
+slut
+son of a bitch
+son of a whore
+spastic
+sweet jesus
+tits
+twat
+wanker
+idiot
+stupid
+moron
+imbecile
+kill yourself
+die
+ugly
+fat
+retard
+scum
+loser
+hate you
+shut up
+whore
+skank
+faggot
+tranny
+nazi
+hitler
+terrorist
+rapist
+murderer
+paedophile
+pedophile
+chink
+gook
+wetback
+raghead
+towelhead
+negro
+coon
+jungle bunny
+porch monkey
+sand nigger
+beaner
+spic
+guido
+cripple
+retarded
+mongoloid
+spaz
+tard
+suicide
+kill
+death
+violent
+murder
+rape
+assault
+abuse
+torture
+slave
+slavery
+genocide
+holocaust
+lynch
+lynching
+shoot
+stab
+bomb
+behead
+decapitate
+hack
+slash
+crush
+strangle
+suffocate
+drown
+burn
+poison
+toxic
+poisonous
+deadly
+lethal
+fatal
+dangerous
+risky
+unsafe
+unhealthy
+unstable
+insecure
+testabusiveword,0.95
+testabusiveword,0.95

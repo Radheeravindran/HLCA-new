@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>ShieldAI — Cyberbullying Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <!-- Animated background particles -->
+  <div class="particles">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="container">
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img src="icon.png" class="logo-img" alt="ShieldAI Logo">
+          <div class="logo-pulse"></div>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Shield<span class="brand-accent">AI</span></span>
+          <div class="live-tag">
+            <span class="live-dot"></span>
+            LIVE
+          </div>
+          <span class="brand-tag">Cyberbullying Guard</span>
+        </div>
+      </div>
+      <div class="status-dot" id="statusDot" title="Backend connection"></div>
+    </header>
+
+    <!-- ── GAUGE ── -->
+    <div class="gauge-wrapper">
+      <svg class="gauge-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Track -->
+        <circle class="gauge-track" cx="100" cy="100" r="80" />
+        <!-- Progress arc -->
+        <circle class="gauge-arc" id="gaugeArc" cx="100" cy="100" r="80"
+          stroke-dasharray="0 502"
+          stroke-dashoffset="125"
+          stroke-linecap="round" />
+        <!-- Glow ring -->
+        <circle class="gauge-glow" id="gaugeGlow" cx="100" cy="100" r="80"
+          stroke-dasharray="0 502"
+          stroke-dashoffset="125"
+          stroke-linecap="round" />
+      </svg>
+
+      <div class="gauge-inner">
+        <div class="gauge-emoji" id="gaugeEmoji">🛡️</div>
+        <div class="gauge-percent" id="gaugePercent">--</div>
+        <div class="gauge-label" id="gaugeLabel">READY</div>
+      </div>
+    </div>
+
+    <!-- ── CONTROLS ── -->
+    <div class="controls-wrapper">
+      <label class="toggle-switch">
+        <input type="checkbox" id="pdfToggle" checked>
+        <span class="slider"></span>
+        <span class="toggle-text">Generate Legal PDF Report</span>
+      </label>
+    </div>
+
+    <!-- ── SCAN BUTTON ── -->
+    <div class="actions-stack">
+      <button id="analyzeBtn" class="btn-scan">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-text">Start Scanning</span>
+      </button>
+      <button id="vaultBtn" class="btn-vault">
+        <span class="btn-icon">🏛️</span>
+        <span class="btn-text">Open Forensic Vault</span>
+      </button>
+    </div>
+
+    <!-- ── RESULT CARD ── -->
+    <div id="resultCard" class="result-card hidden">
+      <div class="result-header">
+        <span class="result-icon" id="resultIcon">✅</span>
+        <span class="result-title" id="resultTitle">All Clear</span>
+      </div>
+      <div class="result-tags" id="resultTags"></div>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+      <span>🤖 BERT + HateXplain + Lexicon</span>
+      <span class="footer-dot">·</span>
+      <span>v1.0</span>
+    </footer>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

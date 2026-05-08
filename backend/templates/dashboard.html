@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HLCA | Evidence Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #020617; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .severity-critical { background: #ef4444; }
+        .severity-high { background: #f97316; }
+        .severity-moderate { background: #eab308; }
+        .severity-mild { background: #22c55e; }
+        .severity-safe { background: #64748b; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Sidebar / Nav -->
+    <nav class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-cyan-500 rounded-lg flex items-center justify-center font-bold text-white text-xl">H</div>
+            <h1 class="text-2xl font-bold tracking-tight">HLCA <span class="text-cyan-400">Forensics</span></h1>
+        </div>
+        <div class="flex items-center space-x-4">
+            <span class="text-slate-400 text-sm">System Status: <span class="text-green-400">Active Monitoring</span></span>
+            <button onclick="loadIncidents()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm transition">Refresh</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-8">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div class="glass p-6 rounded-2xl">
+                <p class="text-slate-400 text-sm mb-1">Total Incidents</p>
+                <h2 id="stat-total" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-red-500">
+                <p class="text-slate-400 text-sm mb-1">Critical/High</p>
+                <h2 id="stat-critical" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-yellow-500">
+                <p class="text-slate-400 text-sm mb-1">Moderate</p>
+                <h2 id="stat-moderate" class="text-3xl font-bold">0</h2>
+            </div>
+            <div class="glass p-6 rounded-2xl border-l-4 border-green-500">
+                <p class="text-slate-400 text-sm mb-1">Lexicon Health</p>
+                <h2 class="text-3xl font-bold">100%</h2>
+            </div>
+        </div>
+
+        <!-- Incident Table -->
+        <div class="glass rounded-3xl overflow-hidden">
+            <div class="px-8 py-6 border-b border-slate-700 flex justify-between items-center">
+                <h3 class="text-xl font-semibold">Incident Vault</h3>
+                <input type="text" id="search" placeholder="Search incidents..." class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-slate-900/50 text-slate-400 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="px-8 py-4">Timestamp</th>
+                        <th class="px-8 py-4">Platform / URL</th>
+                        <th class="px-8 py-4">Severity</th>
+                        <th class="px-8 py-4">Confidence</th>
+                        <th class="px-8 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="incident-body" class="divide-y divide-slate-800">
+                    <!-- Loaded via JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function loadIncidents() {
+            try {
+                const response = await fetch('/api/incidents');
+                const data = await response.json();
+                if (data.success) {
+                    renderIncidents(data.incidents);
+                    updateStats(data.incidents);
+                }
+            } catch (error) {
+                console.error("Failed to load incidents:", error);
+            }
+        }
+
+        function renderIncidents(incidents) {
+            const body = document.getElementById('incident-body');
+            if (incidents.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" class="px-8 py-10 text-center text-slate-500 italic">No incidents recorded yet.</td></tr>`;
+                return;
+            }
+            body.innerHTML = incidents.map(inc => {
+                const date = new Date(inc.timestamp * 1000).toLocaleString();
+                const severity = inc.analysis.label || 'Safe';
+                const severityClass = `severity-${severity.toLowerCase()}`;
+                
+                // Construct the filename that reporter.py would generate
+                const d = new Date(inc.timestamp * 1000);
+                const fname = "HLCA_Report_" + 
+                             d.getFullYear() + 
+                             String(d.getMonth() + 1).padStart(2, '0') + 
+                             String(d.getDate()).padStart(2, '0') + "-" +
+                             String(d.getHours()).padStart(2, '0') +
+                             String(d.getMinutes()).padStart(2, '0') +
+                             String(d.getSeconds()).padStart(2, '0') + ".pdf";
+
+                return `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="px-8 py-6 text-sm text-slate-300">${date}</td>
+                        <td class="px-8 py-6">
+                            <div class="text-sm font-medium max-w-xs truncate text-cyan-100">${inc.url}</div>
+                        </td>
+                        <td class="px-8 py-6">
+                            <span class="px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase ${severityClass}">
+                                ${severity}
+                            </span>
+                        </td>
+                        <td class="px-8 py-6">
+                            <div class="w-full bg-slate-700 rounded-full h-1.5 max-w-[100px]">
+                                <div class="bg-cyan-400 h-1.5 rounded-full" style="width: ${inc.analysis.confidence * 100}%"></div>
+                            </div>
+                            <span class="text-[10px] text-slate-400 mt-1">${(inc.analysis.confidence * 100).toFixed(1)}%</span>
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            <button onclick="viewLog('${inc.evidence_hash}')" class="text-cyan-400 hover:text-cyan-300 text-xs font-semibold mr-4">Details</button>
+                            <a href="/download/${fname}" class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-3 py-1.5 rounded-lg text-xs hover:bg-cyan-500/20 transition">
+                                Download PDF
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats(incidents) {
+            document.getElementById('stat-total').innerText = incidents.length;
+            const critical = incidents.filter(i => ['CRITICAL', 'HIGH'].includes(i.analysis.label.toUpperCase())).length;
+            const moderate = incidents.filter(i => i.analysis.label.toUpperCase() === 'MODERATE').length;
+            document.getElementById('stat-critical').innerText = critical;
+            document.getElementById('stat-moderate').innerText = moderate;
+        }
+
+        function viewLog(hash) {
+            alert("Digital Forensics Fingerprint (SHA-256):\n\n" + hash + "\n\nThis evidence is cryptographically signed and tamper-proof.");
+        }
+
+        window.onload = loadIncidents;
+    </script>
+</body>
+</html>

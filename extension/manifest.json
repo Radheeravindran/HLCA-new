@@ -1,0 +1,47 @@
+{
+    "manifest_version": 3,
+    "name": "HLCA — CyberBERT Forensic Agent",
+    "version": "1.0",
+    "description": "Real-time hate speech & cyberbullying detection using BERT, HateXplain, and Adversarial Defense. Stay safe online.",
+    "permissions": [
+        "activeTab",
+        "scripting",
+        "storage",
+        "notifications"
+    ],
+    "host_permissions": [
+        "http://localhost:5000/*",
+        "http://127.0.0.1:5000/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "ShieldAI — Scan this page",
+        "default_icon": {
+            "16":  "icon.png",
+            "32":  "icon.png",
+            "48":  "icon.png",
+            "128": "icon.png"
+        }
+    },
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": ["<all_urls>"],
+            "js": ["content.js"]
+        }
+    ],
+    "icons": {
+        "16":  "icon.png",
+        "32":  "icon.png",
+        "48":  "icon.png",
+        "128": "icon.png"
+    },
+    "web_accessible_resources": [
+        {
+            "resources": ["icon.png", "logo_banner.png"],
+            "matches":   ["<all_urls>"]
+        }
+    ]
+}

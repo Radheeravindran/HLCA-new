@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+
+# HLCA Forensic Data
+backend/reports/*.pdf
+backend/incident_log.jsonl
+backend/screenshots/
+
+# OS
+.DS_Store
+Thumbs.db

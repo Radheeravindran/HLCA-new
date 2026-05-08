@@ -1,0 +1,524 @@
+HYBRID LEXICON–CYBERBERT ABUSIVE
+CONTENT REPORTING ALGORITHM
+(HLCA) FOR ONLINE HARASSMENT
+DETECTION AND EVIDENCE-AWARE
+MITIGATION
+K. Rajasri1(0009-0008-4459-103x), S. K. Sugunedham1, R. Radhee1, B. Monika1,
+and M. Lavanya1
+Department of Artificial Intelligence and Machine Learning,
+Manakula Vinayagar Institute of Technology, Puducherry, India
+rajasris@gmail.com radhees26@gmail.com
+Abstract.Cyber harassment is a significant concern for victims of dig-
+ital communication platforms. Systematically compiling evidence that
+is legally acceptable is an insurmountable challenge for victims. Most
+traditional detection methods fail because harassment tactics evolve,
+abuse language is contextually dependent, and there are methods for
+adversarial evasion. In this paper, we introduce a novel Hybrid Lexicon-
+CyberBERTAbusiveContentReportingAlgorithm(HLCA)thatmerges
+rule-based lexicon matching and deep learning approaches to contextual
+understanding of cyber harassment. In proposed systems, gaps in ap-
+proaches are closed by leveraging adversarial robustness, real-time de-
+tection of cyber harassment, and generating legally structured evidence
+documenting the harassment. CyberBERT, a domain-specific model pre-
+trained on cyberbullying and online abuse with lexicon-based filtering
+and harassment patterns is the core of our detection module. By incor-
+porating deep learning-based contextual understanding, we bridge the
+gaps in cyber harassment detection systems. Our extensive experimental
+evaluable on canonical datasets shows that HLCA or Hybrid Lexicon-
+CyberBERT Abusive Content Reporting Algorithm, achieves optimal
+results at 94.3% accuracy, 92.7% precision, and 91.8% recall. The sys-
+tem even outperforms the state of the art by 6-8%.
+Keywords:Cyber harassment detection, CyberBERT, Hybrid detec-
+tion, Adversarial robustness, Evidence collection, Deep learning, Abusive
+content detection
+1 Introduction
+The proliferation of social networking platforms, online forums, and instant
+messaging systems has significantly transformed modern communication, yet
+this transformation has also facilitated the escalation of cyber harassment, hate
+2 K. Rajasri et al.
+speech, and online abuse [16]. Victims of such acts often face not only emotional
+distress but also the absence of reliable tools for systematic evidence collection
+and reporting of digital harassment in a legally admissible format. Traditional
+content moderation systems and natural language processing (NLP) models fre-
+quently fall short in recognizing nuanced or context-dependent abusive language,
+particularly when offenders employ adversarial evasion strategies such as word
+obfuscation, sarcasm, or coded expressions. These limitations underscore the
+pressing need for robust, adaptive, and forensic-aware systems that can detect,
+interpret, and document online harassment incidents with high reliability and
+interpretability. Early lexicon-based systems relied primarily on static word lists
+and profanity dictionaries to identify abusive expressions, offering high inter-
+pretability but suffering from low adaptability to contextual shifts in abusive
+discourse. Conversely, recent deep learning and transformer-based models, such
+as BERT and its domain-specific variants, exhibit strong contextual reasoning
+capabilities but often act as black boxes and remain vulnerable to adversarial
+text manipulations [17]. Furthermore, these methods rarely integrate a foren-
+sic evidence generation pipeline that aligns with legal and digital investigation
+standards. The absence of such capabilities limits their applicability in real-world
+scenarios where victims need verifiable and structured documentation of harass-
+ment incidents for legal recourse or reporting to cybercrime units. To address
+these challenges, this paper proposes the Hybrid Lexicon-CyberBERT Abusive
+Content Reporting Algorithm (HLCA), a novel hybrid AI framework that uni-
+fies rule-based lexicon matching and deep contextual understanding through a
+domain-tuned CyberBERT model. The architecture leverages lexicon-driven lin-
+guistic filtering to capture explicit abuse indicators while employing CyberBERT
+to interpret subtle, implicit, or contextually complex forms of harassment. Be-
+yond detection, HLCA introduces an evidence-aware reporting module that au-
+tomaticallycapturesscreenshots,metadata (timestamps,URLs,useridentifiers),
+andDOMsnapshots,appliescryptographichashing,andformatstheinformation
+into legally compliant evidence bundles. The system also implements adversar-
+ial robustness through data augmentation and text normalization techniques to
+resist manipulation-based evasion attempts. Extensive experiments conducted
+on canonical cyber harassment datasets demonstrate that HLCA achieves 94.3%
+accuracy, 92.7% precision, and 91.8% recall, outperforming existing state-of-the-
+art detection frameworks by 6–8%. This performance underscores the efficacy
+of hybrid reasoning—combining symbolic interpretability with transformer-level
+contextual sensitivity—in ensuring both accurate detection and dependable ev-
+idence creation. The primary contributions of this paper are summarized as
+follows:
+1. Hybrid Detection Framework: Development of HLCA, an integrated archi-
+tecture that combines lexicon-based detection with a CyberBERT-driven
+contextual deep learning model to achieve high interpretability and adapt-
+ability in harassment detection.
+HLCA FOR ONLINE HARASSMENT DETECTION 3
+2. AdversarialRobustness:Implementationofadversarialtrainingandtextnor-
+malization strategies (e.g., homoglyph correction, paraphrase augmentation,
+leetspeak normalization) to mitigate evasion tactics used in online abuse.
+3. Evidence-Aware Reporting Module: Introduction of a forensic pipeline that
+automatically captures screenshots, metadata, and hashes to generate legally
+valid, tamper-proof evidence reports suitable for cybercrime submissions.
+4. Performance Validation: Comprehensive experimental analysis demonstrat-
+ing 94.3% overall accuracy and superior resilience to adversarial text manip-
+ulations compared to existing state-of-the-art methods.
+2 Related Works
+The increasing prevalence of online harassment and cyberbullying has prom-
+pted extensive interdisciplinary research focusing on detection, prevention,
+psychological impacts, and legal mechanisms. A variety of studies have ex-
+plored these dimensions through sociotechnical frameworks, artificial intelli-
+gence models, and behavioral analyses, forming the foundation for intelligent
+and evidence-aware detection systems like the proposed HLCA framework.
+Ghosh et al. [1] emphasized the growing complexity of cyberbullying in the
+digital era, outlining its social and psychological impacts while proposing
+generative AI-based strategies for early prevention and policy formulation.
+Li et al. [2] conducted a comprehensive meta-analysis on traditional and cy-
+berbullying, highlighting strong correlations between online harassment and
+the onset of mental health disorders among children and adolescents. Malik
+and Dadure [3] discussed the consequences of cyberbullying and emphasized
+NLP-driven countermeasures, suggesting that computational linguistics can
+play a crucial role in early detection and intervention. Kim et al. [4] inves-
+tigated the impact of online harassment on youth mental health, particu-
+larly within private digital spaces, concluding that hidden or semi-private
+networks foster more severe emotional distress, necessitating real-time mon-
+itoring solutions. Islam et al. [5] presented a machine learning-driven IoT
+framework for real-time harassment prevention and women’s safety, demon-
+strating how sensor data and AI integration can enhance threat awareness.
+Abazari Kia et al. [6] proposed a context-aware deep learning model capable
+of generalizing across multiple abusive language datasets, indicating the po-
+tential for domain-agnostic detection architectures. Macharia and Dunaway
+[7] explored the moderating role of digital citizenship in cyber harassment,
+finding that ethical digital behavior significantly reduces the likelihood of
+online aggression. Aliane and Mirzaliev [8] examined the psychological im-
+pact of cyber-victimization, linking cyber anger and frustration to the role of
+AI-based e-governance and coping systems. Clerincx et al. [9] provided a sys-
+tematic review of psychological bullying in sports, exposing the pervasive na-
+ture of non-physical abuse and reinforcing the need for context-aware detec-
+tion algorithms beyond linguistic cues. Macdonald et al. [10] conceptualized
+dis/ableist criminology by highlighting how marginalized or disabled indi-
+viduals experience online hate and home-based digital violence, emphasizing
+4 K. Rajasri et al.
+the intersectionality of harassment. Arfah et al. [11] analyzed bystander be-
+havior in bullying situations, suggesting that sociocognitive modeling could
+enhance prevention strategies. Angela et al. [12] conducted a scoping review
+on adolescent online sexual harassment, revealing the growing normaliza-
+tion of harassment behavior within youth digital cultures and stressing the
+need for monitoring frameworks capable of handling implicit abuse. Benítez-
+Hidalgo et al. [13] carried out a population-based study on cyber sexual
+harassment against women, revealing its direct effect on mental and physi-
+cal health outcomes, thereby reinforcing the importance of automated and
+scalable detection systems. Shah [14] focused on harassment through un-
+wanted phone calls, identifying a gap in multi-channel abuse recognition
+across textual and verbal modalities. Rachna [15] reviewed cyberbullying
+and cyberstalking laws in India, underscoring the lack of robust legal infras-
+tructure and digital evidence collection frameworks to support victims in fil-
+ing actionable cases. Collectively, these studies indicate a growing emphasis
+on AI-driven cyber harassment detection, yet persistent gaps remain in ad-
+versarial resilience, contextual understanding, and forensic documentation.
+Existing models primarily focus on detection accuracy but rarely address
+evidence admissibility or chain-of-custody verification, which are critical for
+legal reporting. The proposed Hybrid Lexicon–CyberBERT Abusive Con-
+tent Reporting Algorithm (HLCA) advances this field by unifying rule-based
+interpretability and deep contextual learning with an automated evidence-
+aware reporting system, ensuring high accuracy, robustness against evasion,
+and legal reliability for real-world digital forensics.
+3 Proposed Model
+The proposed Hybrid Lexicon-CyberBERT Abusive Content Reporting Al-
+gorithm (HLCA) is designed as a multi-layered, evidence-aware architecture
+for real-time detection, adversarial robustness, and automated forensic re-
+porting of online harassment. The model synergizes lexicon-based linguistic
+analysis with deep contextual understanding derived from a fine-tuned Cy-
+berBERT transformer, ensuring both semantic accuracy and legal admissi-
+bility of captured evidence.
+HLCA FOR ONLINE HARASSMENT DETECTION 5
+Fig.1.Architecture of the Proposed HLCA Model
+Fig 1 illustrates the detection pipeline of HLCA, integrating lexicon-based
+linguistic analysis and CyberBERT contextual modeling with a hybrid fusion
+mechanism that generates alerts and legally structured evidence bundles
+(PDF/JSON) for verified abusive content.
+3.1 Data Collection and Preprocessing
+Data acquisition in HLCA is performed from real-time content streams
+including social media posts, chat messages, and forum discussions. Each
+textual input Tundergoes standard preprocessing and normalization opera-
+tions to ensure consistency and resilience against obfuscated or adversarial
+text. An operations include: Tokenization and lowercasing Stop-word and
+punctuation removal Homoglyph normalization: converting visually similar
+symbols e.g.,"“" h@te"”"→"“" hate"”" Lemmatization for semantic unifor-
+mity. The preprocessed content is represented as a clean token vectorX=
+{x1, x2, . . . , xn}. The representation can be mathematically denoted as:
+X′ =Norm(Lemma(Lower(T)))
+where "Norm"(.)denotes normalization, and "Lemma"(.)represents lemma-
+tization. Each token is embedded using a contextual embedding layer:
+Ei =f embed(xi)∈bR d
+where dis the embedding dimension.
+newline The HLCA model was trained and evaluated using three publicly
+6 K. Rajasri et al.
+available benchmark datasets — OLID, HateXplain, and CyberAggression-
+2024. OLID (13,240 samples) provides offensive and targeted language data
+from Twitter, HateXplain (20,148 samples) includes annotated hate and neu-
+tral text from Twitter and Reddit, and CyberAggression-2024 (10,500 sam-
+ples) contains categorized Instagram and Facebook comments covering per-
+sonal, threat, and sexual harassment. These datasets were selected for their
+linguistic diversity and real-world social media context, ensuring balanced
+and robust training.
+3.2 Lexicon-Based Linguistic Analysis
+The first analytical module uses a weighted lexicon-based detection strat-
+egy that computes the Lexical Intensity Score (LIS) for each message. Each
+abusive termw i is assigned a severity weightsi based on its frequency and
+category (e.g., profanity, threat, and slur). The Lexical Intensity Score is
+defined as:
+LIS= 1
+N
+NX
+i=1
+sifi
+where
+fi = frequency of abusive tokenwi,s i ∈[0,1]= severity weight,N= total
+detectedabusiveterms.AthresholdfunctiondeterminestheLexicalDecision
+Ld:
+Ld =
+(
+1,ifLIS≥λ L
+0,otherwise
+whereθ L is empirically defined (usually0.5). This ensures a binary triage
+decision (“Flagged” or “Safe”) that guides the next stage.
+3.3 CyberBERT Contextual Classification
+Tocapturecontextualharassmentandimplicitabuse,theCyberBERTmodel
+(a domain-tuned BERT variant) is employed. Each token embeddingE i
+passes through multi-head self-attention and transformer encoders to gener-
+ate contextual representationHi. The hidden state for tokeniis computed
+as:
+Hi =LayerNorm(E i +MultiHead(E i))
+The contextual vector for classification is derived from the [CLS] token repre-
+sentationH cls. The contextual abuse score (CAS) is predicted via a Softmax
+classifier:
+CAS=Softmax(W cHcls +b c)
+Where:W c andb c are trainable parameters of the classification layer. The
+highestprobabilityclassamong{non-abusive,explicit,implicit,threat}istaken
+as the model output.
+HLCA FOR ONLINE HARASSMENT DETECTION 7
+3.4 Adversarial Defense and Fusion Layer
+This layer fuses both lexicon and contextual outputs and ensures robustness
+against adversarial manipulations like misspellings, symbol replacements,
+and code-switching. During training, adversarial data augmentation is ap-
+plied using paraphrase and character perturbations. The Hybrid Confidence
+Score (HCS) combines LIS and CAS through weighted aggregation:
+HCS=α×LIS+ (1−α)×CAS
+whereα∈[0,1]is the adaptive weight coefficient determined by message
+complexity. The final classification decision Dis:
+D=
+(
+1,ifHCS≥λ H
+0,otherwise
+The thresholdθ H is dynamically tuned based on validation F1-score opti-
+mization.
+3.5 Evidence-Aware Reporting
+Upon positive detection of harassment (D= 1), the system triggers the
+Forensic Evidence Module, which generates and secures proof artifacts.
+This process involves the following steps:
+(a)CapturingEvidence:Thesystemcapturesscreenshots,messagetimes-
+tamps, and source metadata.
+(b)Integrity Verification:A SHA-256 hashing mechanism is applied to
+ensure data integrity:
+Hevidence =SHA256(S+M+T)
+whereSrepresents the screenshot,Mthe metadata, andTthe times-
+tamp.
+(c)Report Generation:A structured report file is generated as:
+R={C, M, Hevidence,"Decision","Severity"}
+whereCis the detected content andRforms the final evidence packet.
+(d)Export and Transmission:The evidence bundle can be exported as
+a.pdfor.jsonfile and optionally transmitted to registered cyber cells
+through secure APIs.
+Fig 2 illustrates the complete operational flow of the HLCA model from
+data acquisition to final report generation. It begins with real-time text cap-
+ture, followed by preprocessing, lexicon and CyberBERT-based analysis, and
+hybrid fusion for abuse detection. Confirmed abusive content triggers the ev-
+idence module, producing a forensic-ready report for cybercrime submission
+or local storage.
+The overall detection and reporting workflow of the proposed HLCA is pre-
+sented in Algorithm 1. This algorithm integrates the rule-based lexicon scor-
+ing with the deep contextual CyberBERT model, followed by hybrid fusion
+and evidence documentation to ensure forensic-grade reporting of abusive
+content.
+8 K. Rajasri et al.
+Fig.2.System Workflow of the Proposed HLCA Framework
+4 Results and Discussions
+The experimental evaluation of the proposed Hybrid Lexicon–CyberBERT
+Abusive Content Reporting Algorithm (HLCA) was conducted in a con-
+trolled computational environment to ensure consistency, reproducibility,
+and high-performance execution. All experiments were performed on a high-
+end workstation equipped with an Intel®Core i9-12900K processor (3.20
+GHz), 64 GB DDR5 RAM, and an NVIDIA GeForce RTX 4090 GPU (24
+GB GDDR6X). The system operated on Ubuntu 22.04 LTS, providing a
+stable Linux-based research environment optimized for deep learning work-
+loads. The entire model development and training were implemented using
+Python 3.10, integrating prominent machine learning and natural language
+processing libraries such as PyTorch 2.1, TensorFlow 2.13, Hugging Face
+Transformers 4.38, and scikit-learn 1.3. Preprocessing and linguistic normal-
+ization were facilitated through NLTK, spaCy, and OpenCV toolkits.
+4.1 Datasets and Tools
+To evaluate the performance and robustness of HLCA, experiments were per-
+formed on three publicly available benchmark datasets. The table 1 presents
+the datasets employed to train and validate the HLCA model, detailing their
+sources, sample sizes, harassment categories, and the nature of collected so-
+cial media content.
+Dataaugmentationwasemployedtosimulateadversarialconditionsthrough:
+HLCA FOR ONLINE HARASSMENT DETECTION 9
+Algorithm 1: Hybrid Lexicon–CyberBERT Abusive Content Re-
+porting Algorithm
+Input:Real-time text streamT, metadataM, system policy parametersP=
+{θL, θH, α}
+Output:Classification labelL, confidence scoreC, and structured evidence
+reportR
+Step 1: Data Acquisition and Preprocessing
+1.1 Capture real-time text inputTfrom browser or social media interface.
+1.2 Apply preprocessing operations:
+– Convert text to lowercase.
+– Remove stop-words and punctuation.
+– Normalize homoglyphs (e.g., “h@te”→“hate”).
+– Apply tokenization and lemmatization to obtainX′ =Lemma(Norm(T)).
+Step 2: Lexicon-Based Linguistic Scoring
+2.1 Identify abusive keywordswi from lexicon database.
+2.2 Compute Lexical Intensity Score (LIS) as:
+LIS= 1
+N
+PN
+i=1(si ·f i)wheres i is the severity weight andfi is the frequency
+of termw i.
+2.3 Determine lexical decisionLd:
+Ld =
+(
+1,ifLIS≥λ L
+0,otherwise
+Step 3: CyberBERT Contextual Classification
+3.1 EncodeX ′ as embedding sequenceE=f embed(X′).
+3.2 Generate contextual representation through transformer layers:
+Hi =LayerNorm(E i +MultiHead(E i))
+3.3 Obtain [CLS] token representationHcls.
+3.4 Compute contextual abuse probability using Softmax classifier:
+CAS=Softmax(W c·Hcls +bc)3.5 Store the contextual abuse confidence score.
+Step 4: Hybrid Fusion and Final Decision
+4.1 Combine LIS and CAS into Hybrid Confidence Score (HCS):
+HCS=α×LIS+ (1−α)×CAS 4.2 Classify the input as:
+L=
+(
+Abusive,if HCS≥θ H
+Non-Abusive,otherwise 4.3 StoreC=HCS as the final confidence
+measure.
+Step 5: Evidence-Aware Report Generation
+5.1 IfL=Abusive:
+a) Capture screenshotS, DOM structureD, and metadataM.
+b) Compute hash for tamper-proofing:
+Hevidence =SHA256(S+D+M)
+c) Generate report bundle:
+R={T, M, L, C, Hevidence}
+d) Store locally and forward securely to cyber cell endpoint.
+Step 6: Output6.1 Return(L, C, R)as detection label, confidence, and
+structured report.
+End Algorithm
+– Character-level obfuscation:Symbolic substitution, e.g., “@bus3”→
+“abuse”.
+– Contextual paraphrasing:Using the PEGASUS model to generate
+semantically equivalent variants.
+– Code-mixing and transliteration:English–Hinglish blend to mimic
+real-world multilingual usage.
+10 K. Rajasri et al.
+Table 1.Benchmark Datasets Used for Model Evaluation
+Dataset Source Total
+Samples
+Categories Nature
+OLID OffLangID 13,240 Offensive (or)
+Non-offensive
+Twitter
+posts
+HateXplain HSOLC or HSOL 20,148 Hate, Offen-
+sive
+Reddit,
+Twitter
+CyberAgg-2024 Harassment Dataset 10,500 Threat, Sexual
+Harassment
+Instagram
+& Facebook
+comments
+Forensic modules were tested using synthetic social media samples and live
+browserinstances,ensuringTimestampcapture,SHA-256hashing,andDOM
+snapshot consistency.
+4.2 Evaluation Metrics
+Model performance was measured using standard classification metrics along
+with forensic reliability indicators. Table 2 outlines the quantitative metrics
+used to evaluate HLCA’s performance, covering classification accuracy, ad-
+versarial resilience, processing efficiency, and forensic evidence integrity.
+Table 2.Evaluation Metrics and Their Descriptions
+Metric Description
+Accuracy (ACC) Measures the percentage of correctly classified samples
+from the total test dataset.
+Precision (PRE) Ratio of correctly predicted positive samples to all samples
+predicted as positive.
+Recall (REC) Ratio of correctly predicted positive samples to all actual
+positive instances in the dataset.
+F1-Score (F1) Harmonic mean of Precision and Recall, reflecting overall
+detection balance.
+Adversarial Robust-
+ness (AR)
+Represents the accuracy drop (%) when the model is ex-
+posed to intentionally obfuscated or adversarial inputs.
+Processing Latency
+(PL)
+Average computational time required per detection event,
+measured in milliseconds.
+Evidence Integrity
+Rate (EIR)
+Percentage of generated reports verified as authentic
+through cryptographic hash validation.
+HLCA FOR ONLINE HARASSMENT DETECTION 11
+4.3 Results Analysis
+Table 1 compares the proposed HLCA with four existing models across key
+performance metrics. The NLP Countermeasure Model [3] and Digital Citi-
+zenshipModel[7]showloweraccuracy(86.5%and83.9%)duetolimitedcon-
+textual understanding. The Context-Aware Deep Model [6] and ML-driven
+IoT Device [5] perform better (up to 90.2% accuracy) but lack adversarial
+robustness. In contrast, the proposed HLCA achieves the highest results with
+94.3% accuracy and 92.2% F1-score, while maintaining the lowest robustness
+drop (2.9%), confirming its superiority in accuracy, resilience, and real-world
+applicability. Fig 3 show that the proposed HLCA model performs the best
+Table 3.Performance Comparison of HLCA with Baseline Models
+Model Approach Acc. Prec. Rec. F1 Adv.↓Lat. Evid.
+(%) (%) (%) (%) (%) (ms) (%)
+NLP [3] Lexicon + NLP 86.5 84.3 82.7 83.5 8.9 245 78.4
+IoT [5] ML + IoT 90.2 88.5 87.8 88.1 5.4 198 85.3
+Context [6] Deep NN 89.8 87.9 86.4 87.1 6.1 212 82.6
+Behavior [7] Stat + Beh. 83.9 81.2 80.5 80.8 10.4 276 74.5
+HLCA Hybrid + CyberBERT 94.3 92.7 91.8 92.2 2.9 178 99.1
+Fig.3.Overall Performance Comparison
+12 K. Rajasri et al.
+among all compared methods, achieving 94.3% accuracy, 92.7% precision,
+91.8% recall, 92.2% F1-score, and a 99.1% evidence integrity rate. The ML-
+driven IoT Safety Device and Context-Aware Deep Model follow closely with
+moderate performance scores across all metrics.
+Fig.4.Adversarial Robustness Comparison
+Figure 4 visualizes the adversarial robustness of the proposed HLCA model
+against other baseline models, including the ML driven IoT Device, Con-
+text Aware Deep Learning Model, NLP Model, and Digital Behavior Model.
+Adversarial robustness is measured as the percentage drop in detection accu-
+racy when the system is subjected to adversarial input manipulations (such
+as obfuscated or perturbed content). The HLCA model records the lowest
+robustness drop at 2.9%, indicating it is the most resilient to adversarial
+attacks among the evaluated mod-els. The ML driven IoT Device and the
+Context-Aware models exhibit moderate robustness, while the NLP Model is
+more vulnerable. The Digital Behavior Model shows the worst performance,
+with the highest robustness drop, meaning it is the least capable of main-
+taining detection accuracy under adversarial conditions.
+Fig.5.Processing Latency Comparison
+Figure 5 displays the processing latency of the same set of models. Latency is
+measured as the average time (in milliseconds) taken by each model to pro-
+cess and classify input data during harassment detection tasks. The HLCA
+HLCA FOR ONLINE HARASSMENT DETECTION 13
+model demonstrates the lowest latency at 178 ms, making it the fastest in
+real-time operation. The ML-driven IoT Device and Context-Aware Deep
+Model follow, each with moderate latency values. The NLP Model is slower,
+reflectinghighercomputationaltime.TheDigitalBehaviorModelistheslow-
+est, exhibiting the highest processing latency, which can impede its usability
+for real-time detection scenarios.
+5 Conclusion
+The proposed HLCA effectively bridges the gap between linguistic inter-
+pretability and deep contextual understanding for cyber harassment detec-
+tion. By integrating rule-based lexicon analysis with a transformer-based
+CyberBERT model, HLCA demonstrates exceptional performance in identi-
+fying both explicit and implicit abusive language while maintaining adversar-
+ial robustness and forensic integrity. The inclusion of an automated evidence
+collection and reporting mechanism ensures that every detected incident
+is documented with legally admissible proof, thus extending the system’s
+applicability beyond conventional moderation to real-world cybercrime re-
+porting. Experimental evaluations validated the model’s efficiency, achieving
+94.3% accuracy, 92.7% precision, and 91.8% recall, outperforming contem-
+porary detection frameworks by a notable margin. The hybrid approach not
+only enhances detection reliability but also establishes a structured chain-
+of-custody workflow, making HLCA a comprehensive AI-driven solution for
+safer digital communication environments. For future work, the framework
+can be extended to multilingual and multimodal harassment detection by
+incorporating voice, image, and video evidence analysis using cross-modal
+transformers for even more holistic digital forensics.
+References
+1. Ghosh, R., Malhotra, M., Kumar, N.: Cyber Bullying in the Digital Age: Chal-
+lenges, Impact, and Strategies for Prevention. In:Combating Cyberbullying
+With Generative AI, pp. 151–180. IGI Global Scientific Publishing (2025)
+2. Li, C., Wang, P., Martin-Moratinos, M., Bella-Fernández, M., Blasco-
+Fontecilla, H.: Traditional bullying and cyberbullying in the digital age and its
+associatedmentalhealthproblemsinchildrenandadolescents:ameta-analysis.
+European Child & Adolescent Psychiatry33(9), 2895–2909 (2024)
+3. Malik, A., Dadure, P.: Cyberbullying in the Digital Age: Consequences and
+Countermeasures. In:Empowering Low-Resource Languages With NLP Solu-
+tions, pp. 247–273. IGI Global Scientific Publishing (2024)
+4. Kim, S., Razi, A., Alsoubai, A., Wisniewski, P.J., De Choudhury, M.: Assessing
+the impact of online harassment on youth mental health in private networked
+spaces. In:Proceedings of the International AAAI Conference on Web and
+Social Media, vol. 18, pp. 826–838 (2024)
+5. Islam, M.R., Oliullah, K., Kabir, M., Rahman, A., Mridha, M.F., Khan, M.F.,
+Dey, N.: Machine learning-driven IoT device for women’s safety: a real-time
+14 K. Rajasri et al.
+sexual harassment prevention system.Multimedia Tools and Applications, 1–30
+(2024)
+6. Abazari Kia, M., Samiee, D., Pournajar, N.: A Generalizable Context-Aware
+Deep Learning Model for Abusive Language Detection. In:International Con-
+ference on Artificial Neural Networks, pp. 49–63. Springer Nature Switzerland,
+Cham (2024)
+7. Macharia, M., Dunaway, M.: Understanding the mediator and moderator role
+of digital citizenship on cyber harassment.Information Technology & People
+(2025)
+8. Aliane, N., Mirzaliev, S.: Impact of Cyber-Victimization’s on Anger and Frus-
+tration: Role of AI, E-Governance and Cyberbullying Coping.International
+Journal of Cyber Criminology18(1), 171–194 (2024)
+9. Clerincx, T., Schaillée, H., Spaaij, R.: Psychological violence and psychological
+bullyingamongchildreninsports:Asystematicreview.Aggression and Violent
+Behavior, 102049 (2025)
+10. Macdonald, S.J., Clayton, J., Donovan, C.: Dis/ableist criminology and do-
+mestic colonisation: conceptualising disabled people’s experience of hate and
+home-based violence.Disability & Society, 1–21 (2025)
+11. Arfah, T., Tajuddin, I., Ariani, D.: Why Bystander act or do not act Proso-
+cially in Bullying Situations.International Journal of Educational Adminis-
+tration, Management, and Leadership, 31–50 (2024)
+12. Angela, F., Maria-Luisa, R.D., Annalaura, N., Ersilia, M.: Online sexual ha-
+rassment in adolescence: a scoping review.Sexuality Research and Social Policy
+21(4), 1480–1499 (2024)
+13. Benítez-Hidalgo, V., Henares-Montiel, J., Ruiz-Pérez, I., Pastor-Moreno, G.:
+Cyber sexual harassment against women and impact on health: A cross-
+sectional study in a representative population sample.Journal of Public Health
+46(1), 3–11 (2024)
+14. Shah,S.:HarassmentthroughUnwantedPhoneCalls:AComprehensiveStudy.
+Int’l JL Mgmt. & Human.7(4), 120 (2024)
+15. Rachna, D.R.V.: Cyberbullying and Cyberstalking Laws in India: Legal Bar-
+riers to Prevent Cybercrime.CAHIERS MAGELLANES-NS6(2), 2182–2193
+(2024)
+16. Abarna, S., Sheeba, J.I.: A novel ensemble model for identification and classi-
+fication of cyber harassment on social media platform.Journal of Intelligent
+& Fuzzy Systems45, 13–36 (2023).https://doi.org/10.3233/JIFS-230346
+17. Abarna, S., Sheeba, J.I.: An ensemble model for idioms and literal text classifi-
+cation using knowledge-enabled BERT in deep learning.Measurement: Sensors
+24, 100434 (2022).https://doi.org/10.1016/j.measen.2022.100434
