@@ -56,13 +56,28 @@ class BullyDetectorEngine:
         print("Step 3: Initializing Sentiment Analyzer...")
         self.sentiment_analyzer = SentimentIntensityAnalyzer()
 
-        # 4. Fusion Weights (HCS)
+        # 4. Trained ML Model Setup (NEW)
+        self.trained_model_path = os.path.join(os.path.dirname(__file__), "trained_model.joblib")
+        self.trained_model = None
+        if os.path.exists(self.trained_model_path):
+            print(f"Step 4: Loading custom trained model from {self.trained_model_path}...")
+            try:
+                import joblib
+                self.trained_model = joblib.load(self.trained_model_path)
+                print("Custom trained model loaded successfully.")
+            except Exception as e:
+                print(f"Failed to load trained model: {e}")
+        else:
+            print("Step 4: No custom trained model found. Skipping.")
+
+        # 5. Fusion Weights (HCS)
         self.alpha_default = 0.3 
         
-        # Homoglyph Map
+        # Homoglyph Map (Expanded for better adversarial defense)
         self.homoglyph_map = {
-            '@': 'a', '$': 's', '!': 'i', '1': 'i', '0': 'o', '3': 'e', '4': 'a', '5': 's',
-            '7': 't', '8': 'b', '9': 'g', '(': 'c', '[': 'c', '{': 'c', '+': 't'
+            '@': 'a', '4': 'a', '8': 'b', '(': 'c', '{': 'c', '[': 'c', '3': 'e', 
+            '6': 'g', '9': 'g', '#': 'h', '!': 'i', '1': 'i', '|': 'i', '0': 'o', 
+            '5': 's', '$': 's', '+': 't', '7': 't', 'v': 'u', 'w': 'vv', 'x': 'ks', 'z': 's'
         }
         print("HLCA Engine Initialized.")
 
@@ -144,8 +159,8 @@ class BullyDetectorEngine:
                 abusive_count += 1
                 detected_keywords[token] = detected_keywords.get(token, 0) + 1
             else:
-                # FR-3.2: Fuzzy matching for adversarial defense
-                matches = difflib.get_close_matches(token, self.bad_words.keys(), n=1, cutoff=0.85)
+                # FR-3.2: Fuzzy matching for adversarial defense (Lowered cutoff for better sensitivity)
+                matches = difflib.get_close_matches(token, self.bad_words.keys(), n=1, cutoff=0.75)
                 if matches:
                     matched_word = matches[0]
                     severity = self.bad_words[matched_word]
@@ -156,9 +171,15 @@ class BullyDetectorEngine:
         if abusive_count == 0:
             return 0.0, {}
             
-        # Refined LIS Formula: Accounts for the density of abusive terms rather than just their average severity.
-        # If ~15% or more of the tokens are abusive, LIS hits 1.0.
-        lis_score = min(1.0, total_severity / max(1, len(tokens) * 0.15))
+        # Refined LIS Formula: Accounts for the density of abusive terms.
+        # Adjusted for large documents: If 10% or more tokens are abusive, it's a high score.
+        # But we ensure it's not overly diluted by large amounts of safe text.
+        density_factor = max(1, len(tokens) * 0.10)
+        lis_score = min(1.0, total_severity / density_factor)
+        
+        # Boost LIS if there are multiple unique bad words
+        if len(detected_keywords) > 2:
+            lis_score = min(1.0, lis_score * 1.5)
         
         return lis_score, detected_keywords
 
@@ -234,22 +255,38 @@ class BullyDetectorEngine:
         
         # Step 3: Sentiment Analysis (SAS)
         # Using VADER to detect negative sentiment/aggression (FR-4)
-        sentiment_res = self.sentiment_analyzer.polarity_scores(text)
+        sentiment_res = self.sentiment_analyzer.polarity_scores(raw_text)
         # Compound score ranges from -1 to 1. We normalize negative scores to 0-1.
         sas_score = max(0, -sentiment_res['compound'])
 
-        # Step 4: Hybrid Fusion (HCS)
-        # Updated formula based on recommended project architecture:
-        # HCS = (0.3 * LIS) + (0.5 * CAS) + (0.2 * SAS)
-        if self.bert_available:
+        # Step 4: Trained ML Prediction (TML)
+        tml_score = 0.0
+        if self.trained_model:
+            try:
+                # model is a pipeline, so we can pass raw text or list of texts
+                # [0] for the first (and only) sample, [1] for the probability of class 1 (OFF)
+                probs = self.trained_model.predict_proba([raw_text])[0]
+                tml_score = float(probs[1]) 
+            except Exception as e:
+                print(f"TML Inference Error: {e}")
+                tml_score = 0.0
+
+        # Step 5: Hybrid Fusion (HCS)
+        # Updated formula for TRAINED mode:
+        # HCS = (0.2 * LIS) + (0.2 * SAS) + (0.6 * TML)
+        # We prioritize the trained model (TML) as it's been tuned on your dataset.
+        
+        if self.trained_model:
+            hcs_score = (0.2 * lis_score) + (0.2 * sas_score) + (0.6 * tml_score)
+            method_desc = "HLCA (Trained ML Hybrid)"
+        elif self.bert_available:
             hcs_score = (0.3 * lis_score) + (0.5 * cas_score) + (0.2 * sas_score)
             method_desc = "HLCA (Hybrid Lexicon-CyberBERT-Sentiment)"
         else:
-            # Lexicon-Only fallback with Sentiment support
             hcs_score = (0.6 * lis_score) + (0.4 * sas_score)
             method_desc = "HLCA (Hybrid Lexicon-Sentiment)"
         
-        # Step 5: Final Decision & Severity Mapping
+        # Step 6: Final Decision & Severity Mapping
         threshold_critical = 0.85
         threshold_high = 0.65
         threshold_moderate = 0.40
@@ -285,6 +322,7 @@ class BullyDetectorEngine:
                 'lexicon_lis': float(lis_score),
                 'bert_cas': float(cas_score),
                 'sentiment_sas': float(sas_score),
+                'tml_trained_score': float(tml_score),
                 'keywords': list(detected_keywords.keys())
             },
             'method': method_desc

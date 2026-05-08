@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HLCA Forensic Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .log-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid #334155;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #0f172a;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #334155;
+            font-size: 0.875rem;
+        }
+
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .sev-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .sev-high { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .sev-moderate { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+        .sev-mild { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        .screenshot-link {
+            color: var(--accent-primary);
+            text-decoration: none;
+        }
+
+        .screenshot-link:hover {
+            text-decoration: underline;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>HLCA Cyber-Forensic Dashboard</h1>
+            <p style="color: var(--text-secondary)">Real-time evidence monitoring & analysis</p>
+        </div>
+        <div class="live-badge">
+            <div class="dot"></div>
+            LIVE MONITORING
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Incidents</h3>
+            <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Critical Threats</h3>
+            <div class="value" id="stat-critical" style="color: var(--danger)">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>System Status</h3>
+            <div class="value" id="stat-status" style="font-size: 1rem; color: var(--success)">SCANNING...</div>
+        </div>
+        <div class="stat-card">
+            <h3>Latest Heartbeat</h3>
+            <div class="value" id="stat-time" style="font-size: 1rem">--:--</div>
+        </div>
+    </div>
+
+    <div class="log-container" style="margin-bottom: 2rem;">
+        <h2 style="padding: 1rem; border-bottom: 1px solid #334155;">Real-Time Tab Monitor (Safety Meter)</h2>
+        <div id="tab-monitor" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; padding: 1rem;">
+            <!-- Tab cards will pulse here -->
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <div class="log-container">
+            <h2 style="padding: 1rem; border-bottom: 1px solid #334155;">Incident Log (Evidence)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Website</th>
+                        <th>Severity</th>
+                        <th>Evidence</th>
+                    </tr>
+                </thead>
+                <tbody id="log-body">
+                    <!-- Rows will be injected here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="log-container">
+            <h2 style="padding: 1rem; border-bottom: 1px solid #334155;">Live Activity Feed</h2>
+            <div id="activity-list" style="padding: 1rem; height: 400px; overflow-y: auto; font-size: 0.8rem;">
+                <!-- Activity pulses here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchData() {
+            try {
+                const [logRes, actRes, tabRes] = await Promise.all([
+                    fetch('/api/logs'),
+                    fetch('/api/activity'),
+                    fetch('/api/tab_status')
+                ]);
+                const logs = await logRes.json();
+                const activities = await actRes.json();
+                const tabStatuses = await tabRes.json();
+                
+                updateDashboard(logs, activities, tabStatuses);
+            } catch (err) {
+                console.error("Failed to fetch data", err);
+            }
+        }
+
+        function updateDashboard(logs, activities, tabStatuses) {
+            // Update Tab Monitor (Meter)
+            const tabDiv = document.getElementById('tab-monitor');
+            tabDiv.innerHTML = '';
+            
+            Object.entries(tabStatuses).forEach(([url, status]) => {
+                const domain = new URL(url).hostname;
+                const card = document.createElement('div');
+                card.className = 'stat-card';
+                card.style.textAlign = 'left';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.justifyContent = 'space-between';
+
+                const severityClass = status.label.toLowerCase();
+                let meterColor = 'var(--success)';
+                if (status.label === 'Critical' || status.label === 'High') meterColor = 'var(--danger)';
+                else if (status.label === 'Moderate') meterColor = 'var(--warning)';
+                else if (status.label === 'Mild') meterColor = 'var(--accent-primary)';
+
+                card.innerHTML = `
+                    <div style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${domain}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <span class="severity-badge sev-${severityClass}">${status.label}</span>
+                        <div style="height: 10px; width: 60%; background: #334155; border-radius: 5px; overflow: hidden;">
+                            <div style="height: 100%; width: ${status.is_bullying ? '85%' : '15%'}; background: ${meterColor};"></div>
+                        </div>
+                    </div>
+                `;
+                tabDiv.appendChild(card);
+            });
+
+            // Update Incident Table
+            const tbody = document.getElementById('log-body');
+            tbody.innerHTML = '';
+            let criticalCount = 0;
+            
+            logs.sort((a, b) => new Date(b.timestamp * 1000) - new Date(a.timestamp * 1000));
+            logs.forEach(log => {
+                const label = log.analysis ? log.analysis.label : log.label;
+                if (label === 'Critical') criticalCount++;
+
+                const row = document.createElement('tr');
+                const time = new Date(log.timestamp * 1000).toLocaleTimeString();
+                const domain = log.url ? new URL(log.url).hostname : "Unknown";
+                
+                row.innerHTML = `
+                    <td>${time}</td>
+                    <td>${domain}</td>
+                    <td><span class="severity-badge sev-${label.toLowerCase()}">${label}</span></td>
+                    <td>
+                        <a class="screenshot-link" href="#" onclick="alert('Digital Hash: ${log.evidence_hash}')">Verify Hash</a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Update Activity Feed
+            const actDiv = document.getElementById('activity-list');
+            actDiv.innerHTML = '';
+            activities.sort((a, b) => new Date(b.timestamp * 1000) - new Date(a.timestamp * 1000));
+            
+            activities.forEach(act => {
+                const time = new Date(act.timestamp * 1000).toLocaleTimeString();
+                const domain = act.url ? new URL(act.url).hostname : "Unknown";
+                const p = document.createElement('div');
+                p.style.marginBottom = '0.5rem';
+                p.style.padding = '0.5rem';
+                p.style.background = '#0f172a';
+                p.style.borderRadius = '4px';
+                p.innerHTML = `<span style="color: var(--accent-primary)">[${time}]</span> Scan on <b>${domain}</b>: <span style="color: ${act.is_bullying ? 'var(--danger)' : 'var(--success)'}">${act.label}</span>`;
+                actDiv.appendChild(p);
+            });
+
+            document.getElementById('stat-total').innerText = logs.length;
+            document.getElementById('stat-critical').innerText = criticalCount;
+            if (activities.length > 0) {
+                document.getElementById('stat-time').innerText = new Date(activities[0].timestamp * 1000).toLocaleTimeString();
+            }
+        }
+
+        setInterval(fetchData, 3000);
+        fetchData();
+    </script>
+</body>
+</html>

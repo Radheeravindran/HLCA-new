@@ -5,9 +5,18 @@ import forensics
 import reporter
 import time
 import os
+import json
+from datetime import datetime
 
 app = Flask(__name__)
 CORS(app)  # Allow extension to call local API
+
+# --- Global Config ---
+SCREENSHOT_DIR = os.path.join(os.path.dirname(__file__), 'forensic_captures')
+LOG_FILE = 'incident_log.jsonl'
+
+# Real-time state for dashboard
+tab_status = {} # {url: {label, timestamp}}
 
 # Initialize Models (Lazy loading or at startup)
 print("Initializing Analyzer Models...")
@@ -79,6 +88,27 @@ def analyze():
         is_bullying = analysis_result['is_bullying']
         confidence = analysis_result['confidence']
         silent = data.get('silent', False)
+
+        # --- Automatic Activity Logging (Heartbeat) ---
+        # This records every 10s scan to a separate forensic log for monitoring.
+        activity_entry = {
+            'timestamp': timestamp,
+            'url': url,
+            'label': analysis_result.get('label', 'Safe'),
+            'confidence': confidence,
+            'is_bullying': is_bullying,
+            'method': analysis_result['method']
+        }
+        
+        # Update Real-time Tab Status
+        tab_status[url] = {
+            'label': activity_entry['label'],
+            'timestamp': timestamp,
+            'is_bullying': is_bullying
+        }
+
+        with open('activity_log.jsonl', 'a') as f:
+            f.write(json.dumps(activity_entry) + '\n')
 
         report_id = None
         if is_bullying and not silent:
@@ -159,9 +189,51 @@ def get_incidents():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/dashboard')
-def dashboard():
-    # Serve from the current directory or templates
-    return render_template('dashboard.html')
+def dashboard_page():
+    """Serve the forensic dashboard."""
+    return send_from_directory('static', 'dashboard.html')
+
+@app.route('/api/logs')
+def get_logs_api():
+    """Return all incidents for the dashboard."""
+    incidents = []
+    if os.path.exists(LOG_FILE):
+        with open(LOG_FILE, 'r') as f:
+            for line in f:
+                try:
+                    incidents.append(json.loads(line))
+                except:
+                    continue
+    return jsonify(incidents)
+
+@app.route('/api/activity')
+def get_activity_api():
+    """Return all heartbeats (scans) for the dashboard."""
+    activities = []
+    if os.path.exists('activity_log.jsonl'):
+        with open('activity_log.jsonl', 'r') as f:
+            # Return last 50 for performance
+            lines = f.readlines()
+            for line in lines[-50:]:
+                try:
+                    activities.append(json.loads(line))
+                except:
+                    continue
+    return jsonify(activities)
+
+@app.route('/api/tab_status')
+def get_tab_status():
+    """Return the current status of all open tabs."""
+    return jsonify(tab_status)
+
+@app.route('/screenshots/<filename>')
+def get_screenshot(filename):
+    """Serve forensic screenshots."""
+    return send_from_directory(SCREENSHOT_DIR, filename)
 
 if __name__ == '__main__':
+    # Initialize dirs
+    os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    os.makedirs('static', exist_ok=True)
+    
     app.run(host='0.0.0.0', port=5000, debug=False)
